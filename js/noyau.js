@@ -85,13 +85,16 @@
   const versB64 = (s) => { const o = new TextEncoder().encode(s); let b = ''; o.forEach((x) => (b += String.fromCharCode(x))); return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
   const deB64 = (s) => { const b = atob(s.replace(/-/g, '+').replace(/_/g, '/')); return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(b, (c) => c.charCodeAt(0))); };
 
-  N.coder = () => {
+  N.resume = () => {
     const e = N.etat;
     const m = N.stations.map((s) => { const x = N.maitrise(s.id); return x.s + (x.nb ? Math.round(x.note * 9) : 0).toString() + (x.piege ? '!' : '.'); }).join('');
     const f = []; // réponses fausses : [question, réponse choisie, assurance]
     for (const [id, r] of Object.entries(e.rep)) if (N.items[id] && r.d < 0.99) f.push([id, r.a ?? -1, r.c ?? -1]);
     const k = N.chapitres.map((c) => { const x = N.comptes(c.n); return [x.st, x.q, x.qOk, x.e, x.eOk]; });
-    const corps = versB64(JSON.stringify({ n: e.nom || 'Sans nom', j: N.jour(), m, f, k, t: e.mots }));
+    return { n: e.nom || 'Sans nom', j: N.jour(), m, f, k, t: e.mots };
+  };
+  N.coder = () => {
+    const corps = versB64(JSON.stringify(N.resume()));
     return 'IOT1.' + corps + '.' + somme(corps);
   };
   N.decoder = (code) => {

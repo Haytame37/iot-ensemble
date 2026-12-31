@@ -168,3 +168,8 @@ footer{background:var(--noir);color:#fff}footer p{margin:0 0 6px;font-size:15.5p
 .ser{background:#0d2b1a;color:#a8f0c0;border-radius:8px;padding:8px 12px;font:14.5px/1.5 ui-monospace,Menlo,Consolas,monospace;height:92px;overflow:hidden;margin-top:8px;display:flex;flex-direction:column;justify-content:flex-end;white-space:pre}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{.haut,footer,.cmd{display:none}}
+
+/* partage automatique */
+.accord{display:flex;gap:12px;align-items:flex-start;font-weight:500;font-size:16px;line-height:1.45;cursor:pointer;min-height:44px}
+.accord input,.hero form .accord input{width:24px;height:24px;flex:0 0 24px;margin:0;accent-color:var(--noir)}
+.nouv{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:14px 16px;margin-top:18px}.hero .nouv p{font-size:17px;margin:0 0 12px}
