@@ -34,7 +34,7 @@ NOYAU.chapitres.push({
     { t: 'delay ou millis', pg: '25-27', sch: 'multitache', act: 'Appuie sur le bouton pendant que la LED clignote.',
       q: 'Pourquoi la carte ignore-t-elle parfois ton bouton ?',
       r: ['<code>delay()</code> <b>bloque</b> tout : la carte dort.', '<code>millis()</code> donne le temps écoulé depuis le démarrage : on regarde l’heure sans s’arrêter.', 'Le test : <code>if (millis() - t_ref >= periode)</code>.', 'Mieux que <code>t_ref = millis()</code> : <code>t_ref += periode</code>, qui n’accumule pas de retard.'],
-      m: 'delay : je dors. millis : je regarde ma montre.', tp: 'TP4 : <code>if (now - lastMsg > 5000)</code>. Avec un <code>delay(5000)</code>, l’ordre ON pour la LED attendrait 5 secondes.',
+      m: 'delay : je dors. millis : je regarde ma montre.', tp: 'TP4 : <code>if (now - lastMsg > 5000)</code>. Avec un <code>delay(5000)</code>, l’ordre ON pour la LED attendrait jusqu’à 5 secondes.',
       plus: ['La bibliothèque Ticker lance une fonction à intervalle régulier, sans <code>delay()</code> (p. 28-29).'],
       c: { q: 'Pourquoi préférer <code>millis()</code> à <code>delay()</code> pour faire clignoter une LED ?', a: ['La carte reste libre pour d’autres tâches', 'La LED éclaire plus fort', 'Le programme est toujours plus court', 'millis() consomme moins de mémoire'], e: 'Avec delay(), la carte ne fait rien d’autre pendant l’attente.', pg: '25-27' } },
     { t: 'Quatre fonctions à connaître', pg: '11, 17-20', sch: 'fonctions', act: 'Trouve la bonne fonction.',
