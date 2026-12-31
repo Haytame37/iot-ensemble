@@ -1,5 +1,5 @@
-/* Noyau partagé par le site (index.html) et la page coach (coach.html) :
-   progression, calcul de la maîtrise, bilan à copier, code pour le coach. */
+/* Noyau partagé par le site (index.html) et la page commune (ensemble.html) :
+   progression, calcul de la maîtrise, bilan à copier, lien de partage. */
 (function () {
   'use strict';
   const CLE = 'coaching-iot-v1';
@@ -52,7 +52,7 @@
   N.valeur = (r) => (r.d >= 0.99 ? (r.c === 2 ? 1 : r.c === 1 ? 0.7 : 0.35) : r.d * 0.8);
 
   /* ---------- maîtrise d'une étape ----------
-     0 pas vu · 1 en cours (une seule réponse, juste) · 2 à revoir ensemble · 3 fragile · 4 acquis */
+     0 pas vu · 1 en cours (une seule réponse, juste) · 2 à revoir ensemble · 3 presque acquis · 4 acquis */
   N.maitrise = (sid, etat = N.etat) => {
     let p = 0, t = 0, nb = 0, piege = false;
     for (const it of N.parStation[sid] || []) {
@@ -68,7 +68,7 @@
     if (nb === 1 && s === 4) s = 1;
     return { s, note, nb, piege };
   };
-  N.STATUTS = ['Pas encore vu', 'En cours', 'À revoir ensemble', 'Fragile', 'Acquis'];
+  N.STATUTS = ['Pas encore vu', 'En cours', 'À revoir ensemble', 'Presque acquis', 'Acquis'];
 
   N.comptes = (n, etat = N.etat) => {
     const c = N.chapitres.find((x) => x.n === n); const r = etat.rep;
@@ -112,13 +112,14 @@
     const l = ['*Bilan IoT · ' + (N.etat.nom || 'Sans nom') + ' · Chapitre ' + n + ', ' + c.t + '*',
       N.dateFr() + ' · étapes ' + k.st + '/' + k.stT + ' · QCM ' + k.qOk + '/' + k.qT + ' · exercices ' + k.eOk + '/' + k.eT, ''];
     const liste = (titre, t) => { if (t.length) { l.push(titre); t.forEach(([s, m]) => l.push('• ' + s.id + ' ' + s.t + ' (p. ' + s.pg + ')' + (m.piege ? ' : faux mais « sûr »' : ''))); l.push(''); } };
-    liste('🔴 À revoir ensemble', g[2]); liste('🟠 Fragile', g[3]);
+    liste('🔴 À revoir ensemble', g[2]); liste('🟠 Presque acquis', g[3]);
     if (g[4].length) l.push('🟢 Acquis : ' + g[4].map(([s]) => s.id).join(', '));
     if (g[1].length) l.push('🔵 En cours : ' + g[1].map(([s]) => s.id).join(', '));
     if (g[0].length) l.push('⚪ Pas encore vu : ' + g[0].map(([s]) => s.id).join(', '));
     const mot = (N.etat.mots[n] || '').trim();
     if (mot) l.push('', '💬 Ce que je n’ai pas compris : « ' + mot + ' »');
-    l.push('', 'Code pour le coach (ne pas modifier) :', N.coder());
+    const u = window.location && /^http/.test(window.location.protocol) ? new URL('ensemble.html', window.location.href).href + '#' : '';
+    l.push('', u ? 'Mes résultats en détail :' : 'Code à garder tel quel :', u + N.coder());
     return l.join('\n');
   };
 })();
