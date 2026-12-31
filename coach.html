@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page du coach · Coaching IoT</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/style.css">
+<style>
+.colle{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px clamp(24px,5vw,60px);align-items:start}
+.prio{border-top:2px solid var(--trait);padding:18px 0}.prio:last-child{border-bottom:2px solid var(--trait)}
+.prio h3{font-size:21px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:8px}
+.prio .g{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px clamp(20px,4vw,48px)}
+.prio ul{margin:0;padding-left:20px}
+.grille td,.grille th{padding:7px 10px 7px 0}.grille th[scope=row]{font-weight:600}.grille thead th{color:var(--ink);font-size:16px}
+.grille tr.tete th{padding-top:20px;font-weight:800}
+@media(max-width:800px){.colle,.prio .g{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="haut"><div class="in"><a class="marque" href="index.html"><svg viewBox="0 0 46 28" aria-hidden="true"><path d="M5 21h10L27 7h14" fill="none" stroke="#ffb400" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="5" cy="21" r="4.500" fill="#fff"/><circle cx="21" cy="14" r="4.500" fill="#fff"/><circle cx="41" cy="7" r="4.500" fill="#fff"/></svg>Coaching IoT</a></div></header>
+<main>
+<section class="hero band"><div class="in colle"><div><h1 style="font-size:clamp(32px,4.4vw,48px)">Que faut-il réexpliquer, et à qui ?</h1><p>Colle les bilans reçus sur WhatsApp, un ou plusieurs à la fois. La page trouve les points faibles et prépare ta séance.</p></div>
+<div><label for="zone">Bilans reçus</label><textarea id="zone" style="margin:6px 0 10px;min-height:120px" placeholder="Colle ici le message entier, avec le code IOT1…"></textarea><div class="row"><button type="button" class="plein" id="aj">Ajouter</button><button type="button" id="ex">Voir un exemple</button></div><p id="ms" role="status" style="font-size:16px;font-weight:700;margin:12px 0 0"></p></div></div></section>
+<div id="res"></div>
+</main>
+<footer class="band"><div class="in"><p>Les bilans restent dans ce navigateur. Cette page n’envoie rien et ne reçoit rien toute seule.</p></div></footer>
+<script src="js/typo.js"></script>
+<script src="js/noyau.js"></script>
+<script src="js/contenu/ch1.js"></script>
+<script src="js/contenu/ch2.js"></script>
+<script src="js/contenu/ch3.js"></script>
+<script src="js/contenu/ch4.js"></script>
+<script src="js/coach.js"></script>
+</body>
+</html>
