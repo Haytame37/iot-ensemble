@@ -55,6 +55,7 @@
       <div class="quai"><div class="jeu c1" style="border:0;padding:0" id="hs"></div></div></div></section>
       <section class="band"><div class="in"><h2 style="margin-bottom:12px">Le plan du réseau</h2>${legende()}
       ${N.chapitres.map((c) => { const k = N.comptes(c.n); return `<div class="ligne c${c.n}"><header><a href="#ligne-${c.n}" class="row"><span class="rond">${c.n}</span><h3>${c.t}</h3></a><span class="mut pt">QCM ${k.qOk}/${k.qT} · exercices ${k.eOk}/${k.eT}</span></header><ol class="arrets">${c.st.map((s) => { const m = N.maitrise(s.id); return `<li><a href="${lien(s)}" title="${s.t}" aria-label="Étape ${s.id}, ${s.t} : ${N.STATUTS[m.s]}"><div class="arret">${rond(m.s, s.i + 1)}</div><span>${s.t}</span></a></li>`; }).join('')}</ol></div>`; }).join('')}</div></section>
+      <section class="band plaque ck"><div class="in"><h2>Là où les quatre lignes se croisent</h2><p>Un client, un problème, et une solution à proposer : un cas complet mélange les quatre chapitres. Il y en a deux, guidés question par question.</p><div class="row"><a class="btn jaune" href="#cas">${N.casFaits() ? 'Continuer les cas d’étude' : 'Ouvrir les cas d’étude'}</a></div></div></section>
       <section class="band" style="background:var(--gris)"><div class="in"><h2 style="margin-bottom:16px">Comment t’en servir</h2><div class="deux" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))"><div><h3>Devine, puis clique</h3><p>Avant chaque bouton, essaie de prévoir ce qui va se passer. C’est cet effort qui fait retenir.</p></div><div><h3>Dis si tu es sûr</h3><p>« Au hasard » n’est pas une mauvaise note. Ça montre exactement quoi revoir ensemble.</p></div><div>${N.envoi.possible ? '<h3>On en reparle ensemble</h3><p>Tes réponses sont partagées toutes seules, si tu l’acceptes. On revoit ensemble seulement ce qui bloque.</p>' : '<h3>Partage ton bilan</h3><p>À la fin d’un chapitre, partage-le. On revoit ensemble seulement ce qui bloque.</p>'}</div></div></div></section>`;
     arrets.push(N.monter($('#hs'), 'chaine'));
     const f = $('#fn'); if (f) f.addEventListener('submit', (e) => { e.preventDefault(); const v = $('#nom').value.trim(); if (!v) return; N.etat.nom = v; if ($('#pa')) N.etat.partage = $('#pa').checked; if (!N.sauver()) toast('Ce navigateur bloque l’enregistrement : garde l’onglet ouvert.'); location.hash = '#station-1-1'; });
@@ -160,13 +161,16 @@
     vue.innerHTML = `<section class="plaque band c1" style="background:var(--noir)"><div class="in"><div class="fil"><a href="#accueil">Plan</a> › Atelier</div><h1>L’atelier</h1><p>Pour relier les quatre chapitres entre eux.</p><div class="row">${T.map((t) => `<a class="btn" href="#atelier-${t[0]}"${t === a ? ' aria-current="page" style="background:#ffb400"' : ''}>${t[1]}</a>`).join('')}</div></div></section><section class="band c1"><div class="in" id="za"></div></section>`;
     if (a[0] === 'chaine') { $('#za').innerHTML = '<div class="jeu" style="max-width:640px;margin:0 auto" id="zc"></div>'; arrets.push(N.monter($('#zc'), 'chaine', 'La chaîne du TP4, du capteur à l’écran, puis de l’écran à la LED.')); } else arrets.push(N.ateliers[a[0]]($('#za'))); };
 
+  /* ---------- cas d'étude (js/cas.js) ---------- */
+  P.cas = (...a) => N.pageCas(vue, a, { arrets, rond, maj });
+
   /* ---------- routage ---------- */
   const maj = () => { const r = N.aReviser().length, e = $('#nrev'); e.hidden = !r; e.textContent = r > 99 ? '99+' : r; e.setAttribute('aria-label', r + ' à réviser'); };
   let premier = true;
   function aller() {
     stop(); const h = decodeURIComponent(location.hash.slice(1)) || 'accueil'; if (h === 'vue') return; const [r, ...a] = h.split('-'); (P[r] || P.accueil)(...a);
-    vue.className = /^(ligne|station|qcm|exos)$/.test(r) && a[0] ? 'c' + a[0] : r === 'exo' && a[0] ? 'c' + a[0][0] : '';
-    const act = { revision: 'revision', atelier: 'atelier', bilan: 'bilan' }[r] || 'accueil'; $$('.haut nav a').forEach((x) => (x.dataset.n === act ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')));
+    vue.className = /^(ligne|station|qcm|exos)$/.test(r) && a[0] ? 'c' + a[0] : r === 'exo' && a[0] ? 'c' + a[0][0] : r === 'cas' ? 'ck' : '';
+    const act = { revision: 'revision', atelier: 'atelier', cas: 'cas', bilan: 'bilan' }[r] || 'accueil'; $$('.haut nav a').forEach((x) => (x.dataset.n === act ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')));
     const t = $('h1', vue); document.title = (r === 'accueil' || !t ? '' : t.textContent + ' · ') + 'IoT ensemble'; maj(); if (!premier) { scrollTo(0, 0); if (t) { t.tabIndex = -1; t.style.outline = 'none'; t.style.boxShadow = 'none'; t.focus({ preventScroll: true }); } } premier = false;
   }
   addEventListener('hashchange', aller); let sur = 0;

@@ -30,7 +30,7 @@
   };
 
   /* ---------- état enregistré dans le navigateur ---------- */
-  const vide = () => ({ nom: '', rep: {}, vu: {}, mots: {} });
+  const vide = () => ({ nom: '', rep: {}, vu: {}, mots: {}, cas: {} });
   N.lire = () => { try { return Object.assign(vide(), JSON.parse(localStorage.getItem(CLE) || '{}')); } catch (e) { return vide(); } };
   N.etat = N.lire();
   N.sauver = () => { try { localStorage.setItem(CLE, JSON.stringify(N.etat)); return true; } catch (e) { return false; } };
@@ -68,6 +68,9 @@
     if (nb === 1 && s === 4) s = 1;
     return { s, note, nb, piege };
   };
+  /* cas d'étude : rangés à part, pour ne rien changer aux étapes ni aux anciens bilans */
+  N.casStatut = (d) => (!Number.isFinite(d) ? 1 : d >= 0.8 ? 4 : d >= 0.5 ? 3 : 2);
+  N.casNotes = (etat = N.etat) => { const o = {}; for (const [k, r] of Object.entries(etat.cas || {})) { const [c, n] = k.split('.'); if (r && Number.isFinite(r.d)) (o[c] = o[c] || {})[n] = Math.round(r.d * 20); } return o; };
   N.STATUTS = ['Pas encore vu', 'En cours', 'À revoir ensemble', 'Presque acquis', 'Acquis'];
 
   N.comptes = (n, etat = N.etat) => {
@@ -91,7 +94,9 @@
     const f = []; // réponses fausses : [question, réponse choisie, assurance]
     for (const [id, r] of Object.entries(e.rep)) if (N.items[id] && r.d < 0.99) f.push([id, r.a ?? -1, r.c ?? -1]);
     const k = N.chapitres.map((c) => { const x = N.comptes(c.n); return [x.st, x.q, x.qOk, x.e, x.eOk]; });
-    return { n: e.nom || 'Sans nom', j: N.jour(), m, f, k, t: e.mots };
+    const c = N.casNotes(); const r = { n: e.nom || 'Sans nom', j: N.jour(), m, f, k, t: e.mots };
+    if (Object.keys(c).length) r.c = c; /* la note de chaque question, jamais le texte écrit */
+    return r;
   };
   N.coder = () => {
     const corps = versB64(JSON.stringify(N.resume()));
@@ -104,7 +109,8 @@
     const m = {}; const txt = String(o.m || '');
     N.stations.forEach((s, i) => { const p = txt.substr(i * 3, 3); m[s.id] = p.length === 3 ? { s: Math.min(4, +p[0] || 0), note: (+p[1] || 0) / 9, piege: p[2] === '!' } : { s: 0, note: 0, piege: false }; });
     const f = (Array.isArray(o.f) ? o.f : []).filter((z) => Array.isArray(z) && N.items[z[0]]);
-    return { nom: String(o.n || 'Sans nom').slice(0, 40), j: +o.j || 0, m, f, k: Array.isArray(o.k) ? o.k : [], mots: o.t && typeof o.t === 'object' ? o.t : {} };
+    const cas = {}; if (o.c && typeof o.c === 'object') for (const [x, l] of Object.entries(o.c)) if (/^[a-z]{1,12}$/.test(x) && l && typeof l === 'object') { cas[x] = {}; for (const [n, v] of Object.entries(l)) if (/^\d{1,2}$/.test(n) && Number.isInteger(v) && v >= 0 && v <= 20) cas[x][n] = v / 20; }
+    return { cas, nom: String(o.n || 'Sans nom').slice(0, 40), j: +o.j || 0, m, f, k: Array.isArray(o.k) ? o.k : [], mots: o.t && typeof o.t === 'object' ? o.t : {} };
   };
 
   /* ---------- texte du bilan, prêt pour WhatsApp ---------- */

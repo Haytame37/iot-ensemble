@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const NB = '\u00a0', PAS = 'code,pre,textarea,script,style,svg,.ser,#tx';
-  const colle = (s) => s.replace(/ (?=[?!:;»%])/g, NB).replace(/« /g, '«' + NB)
+  const colle = (s) => s.replace(/(\d) (?=\d{3}(?!\d))/g, '$1' + NB).replace(/ (?=[?!:;»%])/g, NB).replace(/« /g, '«' + NB)
     .replace(/(\d) (?=(?:V|mV|A|mA|°C|ms|µs|s|min|h|m|cm|km|Hz|kHz|MHz|Ω|kΩ|W|bits?|octets?|Go|Mo|ko|€|DH)(?![\wÀ-ÿ]))/g, '$1' + NB);
   const passe = (n) => {
     if (n.nodeType === 3) { if (n.parentElement && !n.parentElement.closest(PAS)) { const t = colle(n.data); if (t !== n.data) n.data = t; } return; }
